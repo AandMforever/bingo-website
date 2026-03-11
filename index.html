@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Bingo</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&display=swap');
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Comic Neue', cursive;
+    background: linear-gradient(135deg, #f9c5d1, #cda4f7);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+  }
+
+  h1 {
+    margin-top: 20px;
+    color: #fff;
+    text-shadow: 2px 2px #9b59b6;
+    font-size: 2.5em;
+    text-align: center;
+  }
+
+  #bingo-board {
+    display: grid;
+    grid-template-columns: repeat(5, 120px);
+    grid-gap: 10px;
+    margin: 30px auto;
+  }
+
+  .square {
+    width: 120px;
+    height: 120px;
+    background-color: #ffe4f0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 10px;
+    border-radius: 15px;
+    border: 2px solid #cda4f7;
+    cursor: pointer;
+    font-size: 0.9em;
+    transition: all 0.3s ease;
+    position: relative;
+  }
+
+  .square:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 10px #fff;
+  }
+
+  .square.completed {
+    background-color: #cda4f7;
+    color: #fff;
+    text-decoration: line-through;
+  }
+
+  #bingo-message {
+    display: none;
+    margin-top: 20px;
+    font-size: 2em;
+    color: #fff;
+    text-shadow: 2px 2px #9b59b6;
+  }
+
+  .icon {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    font-size: 1.2em;
+    opacity: 0.7;
+  }
+
+  #reset-button {
+    margin-top: 20px;
+    padding: 10px 20px;
+    font-family: 'Comic Neue', cursive;
+    font-size: 1em;
+    border-radius: 12px;
+    border: none;
+    background-color: #ffb6d3;
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  #reset-button:hover {
+    background-color: #ff82c2;
+  }
+
+</style>
+</head>
+<body>
+
+<h1>Happy Bingo 🌸💜</h1>
+<div id="bingo-board"></div>
+<div id="bingo-message">🎉 BINGO! 🎉</div>
+<button id="reset-button">Reset Board 🔄</button>
+
+<script>
+const squaresData = [
+  "Smile at yourself in the mirror",
+  "Listen to your favorite song",
+  "Write down something you’re grateful for",
+  "Look at a photo that makes you happy",
+  "Hug a pillow or stuffed animal",
+  "Make a small sketch or doodle",
+  "Write a kind note to someone you care about",
+  "Remember a happy memory",
+  "Say a positive affirmation to yourself",
+  "Look outside and notice something beautiful",
+  "Spend a few quiet minutes just relaxing",
+  "Compliment yourself silently",
+  "Listen to calming music or sounds",
+  "Journal one happy thought",
+  "Recall something kind you did recently",
+  "Look at a meaningful message or text from a friend",
+  "Enjoy a favorite snack while savoring it",
+  "Appreciate a favorite item or decoration in your room",
+  "Plan a small fun activity for later",
+  "Think of something you’re proud of",
+  "Reflect on a moment that made you smile today",
+  "Recall a favorite memory with a friend or family member",
+  "Look at an inspiring quote that resonates",
+  "Remember a moment that made you laugh recently",
+  "Appreciate something simple in your day that feels good"
+];
+
+const board = document.getElementById('bingo-board');
+const message = document.getElementById('bingo-message');
+const resetButton = document.getElementById('reset-button');
+
+function shuffle(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+  return array;
+}
+
+function createBoard() {
+  board.innerHTML = '';
+  message.style.display = 'none';
+  let squares = shuffle([...squaresData]);
+
+  squares.forEach(text => {
+    const div = document.createElement('div');
+    div.classList.add('square');
+    div.textContent = text;
+
+    // Add random icon
+    const icons = ["💖","🌸","⭐","😊"];
+    const iconSpan = document.createElement('span');
+    iconSpan.classList.add('icon');
+    iconSpan.textContent = icons[Math.floor(Math.random()*icons.length)];
+    div.appendChild(iconSpan);
+
+    div.addEventListener('click', () => {
+      div.classList.toggle('completed');
+      checkBingo();
+    });
+
+    board.appendChild(div);
+  });
+}
+
+// Bingo check
+function checkBingo() {
+  const squaresEls = document.querySelectorAll('.square');
+  const size = 5;
+  let completedIndexes = [];
+
+  squaresEls.forEach((sq, i) => {
+    if (sq.classList.contains('completed')) completedIndexes.push(i);
+  });
+
+  let board2D = [];
+  for (let i = 0; i < size; i++) {
+    board2D.push(completedIndexes.filter(x => Math.floor(x/size)===i).map(x => x%size));
+  }
+
+  // Check rows
+  for (let row of board2D) if (row.length === size) showBingo();
+
+  // Check columns
+  for (let c = 0; c < size; c++) {
+    let count = 0;
+    for (let r = 0; r < size; r++) if (board2D[r].includes(c)) count++;
+    if (count === size) showBingo();
+  }
+
+  // Check diagonals
+  let diag1 = 0, diag2 = 0;
+  for (let i=0;i<size;i++){
+    if (board2D[i].includes(i)) diag1++;
+    if (board2D[i].includes(size-1-i)) diag2++;
+  }
+  if (diag1===size || diag2===size) showBingo();
+}
+
+function showBingo() {
+  message.style.display = 'block';
+}
+
+// Reset board button
+resetButton.addEventListener('click', createBoard);
+
+// Initial board
+createBoard();
+</script>
+
+</body>
+</html>
